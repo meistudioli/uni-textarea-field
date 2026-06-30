@@ -40,10 +40,8 @@ body{position:relative;inline-size:100vw;block-size:100vh;margin:0;}
 }
 
 uni-textarea-field {
-  inline-size: 300px;
-
   &::part(icon-subject) {
-    /*background-color: red;*/
+    /* style icon here */
   }
 
   &[data-hide-icon]::part(icon-subject) {
@@ -415,29 +413,21 @@ const handler = (evt) => {
       } else {
         textarea.removeAttribute('maxlength');
       }
-
-      uniTextareaField.refresh();
       break;
     }
 
     case 'required': {
       textarea.required = fd['required'] === 'y';
-
-      uniTextareaField.refresh();
       break;
     }
 
     case 'disabled': {
       textarea.disabled = fd['disabled'] === 'y';
-
-      uniTextareaField.refresh();
       break;
     }
 
     case 'readonly': {
       textarea.readOnly = fd['readonly'] === 'y';
-
-      uniTextareaField.refresh();
       break;
     }
 

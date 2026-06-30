@@ -82,34 +82,15 @@ ${_uniColorPalette}
 }
 
 :host {
-  &:has([slot="textarea"][required]) {
-    .main__subject__span::after {
-      content: '*';
-      color: var(--ct_icon_moderate_strong);
-      margin-inline-start: 4px;
+  @container style(--show-required-sign: 'true') {
+    .main {
+      --required-sign-display: inline;
     }
   }
 
-  &:has([slot="textarea"][maxlength]) {
+  @container style(--show-counter: 'true') {
     .main {
       --counter-display: block;
-    }
-  }
-
-  &:has([slot="textarea"][readonly]) {
-    .main {
-      --background-color: transparent;
-      --border-color: var(--border-color-readonly);
-    }
-  }
-
-  &:has([slot="textarea"][disabled],[slot="textarea"][inert]) {
-    .main {
-      --text-color: var(--text-color-disabled);
-    }
-
-    slot[name="textarea"] {
-      interactivity: inert;
     }
   }
 
@@ -158,6 +139,7 @@ ${_uniColorPalette}
   --counter-color: var(--uni-textarea-field-counter-color, var(--ct_text_main_subtle));
   --caret-color: var(--uni-textarea-field-caret-color, var(--ct_input-caret_main_general));
 
+  --required-sign-display: none;
   --min-block-size: var(--uni-textarea-field-min-block-size, 100px);
 
   /* size */
@@ -189,6 +171,13 @@ ${_uniColorPalette}
       font-size: 12px;
       color: var(--subject-color);
       line-height: 1.667;
+
+      &::after {
+        content: '*';
+        color: var(--ct_icon_moderate_strong);
+        margin-inline-start: 4px;
+        display: var(--required-sign-display);
+      }
     }
 
     em {
@@ -269,6 +258,15 @@ ${_uniColorPalette}
       color: var(--placeholder-color);
     }
   }
+
+  ::slotted(textarea[readonly]) {
+    --background-color: transparent;
+    --border-color: var(--border-color-readonly);
+  }
+
+  ::slotted(textarea:is([disabled],[inert])) {
+    --text-color: var(--text-color-disabled);
+  }
 }
 </style>
 
@@ -284,6 +282,40 @@ ${_uniColorPalette}
   </div>
 </div>
 `;
+
+/* style injection */
+const styleInjection = `
+uni-textarea-field {
+  --show-required-sign: 'false';
+  --show-counter: 'false';
+
+  &:has(textarea[required]) {
+    --show-required-sign: 'true';
+  }
+
+  &:not([data-hide-counter]):has(textarea[maxlength]) {
+    --show-counter: 'true';
+  }
+}
+
+[inert] uni-textarea-field {
+  --interactivity: inert;
+}
+`;
+
+const INJECT_KEY = Symbol.for('uni.textarea.field.ui.injected');
+const uiInit = () => {
+  if (window[INJECT_KEY]) {
+    return;
+  }
+
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(styleInjection);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+
+  window[INJECT_KEY] = true;
+};
+uiInit();
 
 export class UniTextareaField extends HTMLElement {
   #data;
@@ -445,9 +477,7 @@ export class UniTextareaField extends HTMLElement {
   }
 
   #setupEventListeners() {
-    if (this.#data.elementController) {
-      this.#data.elementController.abort();
-    }
+    this.#data.elementController.abort?.();
 
     this.#nodes.textarea = this.querySelector('[slot=textarea]');
 
